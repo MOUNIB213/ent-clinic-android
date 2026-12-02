@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/errors/startup_error.dart';
 import 'core/firebase/firebase_options.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/clinic_logo.dart';
@@ -47,7 +48,16 @@ class _EntClinicAppState extends State<EntClinicApp> {
   }
 
   Future<void> _checkSession() async {
-    final valid = await _auth.hasValidSession;
+    bool valid = false;
+    try {
+      valid = await _auth.hasValidSession;
+    } catch (_) {
+      // A storage failure (e.g. secure storage throwing on this device)
+      // must never leave the app stuck on the loading spinner: treat it
+      // as "no session" and show the login screen.
+      valid = false;
+    }
+    if (!mounted) return;
     setState(() {
       _loggedIn = valid;
       _checkingSession = false;
@@ -60,32 +70,43 @@ class _EntClinicAppState extends State<EntClinicApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'عيادة الأنف والأذن والحنجرة',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      builder: (context, child) {
-        // Arabic RTL first, regardless of device locale.
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
+    // If a fatal startup error was captured (see startup_error.dart),
+    // replace the whole UI with a readable error screen instead of a
+    // black screen or a stuck spinner.
+    return ValueListenableBuilder<Object?>(
+      valueListenable: startupError,
+      builder: (context, error, _) {
+        return MaterialApp(
+          title: 'عيادة الأنف والأذن والحنجرة',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) {
+            // Arabic RTL first, regardless of device locale.
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: error != null
+              ? StartupErrorScreen(error: error)
+              : _checkingSession
+                  ? const Scaffold(
+                      body: Center(child: CircularProgressIndicator()))
+                  : _loggedIn
+                      ? HomeShell(onLogout: () async {
+                          await _auth.logout();
+                          setState(() => _loggedIn = false);
+                        })
+                      : LoginScreen(onLoggedIn: _onLoggedIn),
         );
       },
-      home: _checkingSession
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : _loggedIn
-              ? HomeShell(onLogout: () async {
-                  await _auth.logout();
-                  setState(() => _loggedIn = false);
-                })
-              : LoginScreen(onLoggedIn: _onLoggedIn),
     );
   }
 }
@@ -215,3 +236,55 @@ class _HomeShellState extends State<HomeShell> {
 /// Exposes the Firebase availability flag to the UI layer (e.g. to show a
 /// banner when Firebase is unavailable). Re-exported here for convenience.
 bool get isFirebaseAvailable => firebaseAvailable;
+
+/// Shown when a fatal startup error was captured (see [startupError]).
+/// Shows a readable Arabic message plus the raw error text so the problem
+/// can be reported to the developer instead of the app dying silently.
+class StartupErrorScreen extends StatelessWidget {
+  const StartupErrorScreen({super.key, required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const SizedBox(height: 16),
+              const Text(
+                'تعذّر تشغيل التطبيق',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'حدث خطأ أثناء بدء التشغيل. أعد تشغيل التطبيق، وإذا استمرت '
+                'المشكلة أرسل نص الخطأ أدناه إلى المطوّر.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: SelectableText(
+                  error.toString(),
+                  style:
+                      const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  textDirection: TextDirection.ltr,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

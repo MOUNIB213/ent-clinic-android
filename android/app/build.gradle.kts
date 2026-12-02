@@ -33,6 +33,11 @@ android {
 
     buildTypes {
         release {
+            // Keep the launcher activity's exact class name: the manifest
+            // references com.ent.clinic.MainActivity by name, and R8 would
+            // otherwise rename it (v1.0.0/v1.0.1 crashed on launch with
+            // ClassNotFoundException for exactly this reason).
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Release signing: when android/key.properties exists (written
             // by CI from the ANDROID_KEYSTORE_* secrets, or locally by the
             // developer), sign with that keystore; otherwise fall back to
