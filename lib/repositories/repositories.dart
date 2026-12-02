@@ -1,0 +1,9 @@
+export 'appointments_repository.dart';
+export 'attachments_repository.dart';
+export 'base_repository.dart';
+export 'inventory_repository.dart';
+export 'patients_repository.dart';
+export 'payments_repository.dart';
+export 'services_repository.dart';
+export 'settings_repository.dart';
+export 'visits_repository.dart';
