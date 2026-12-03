@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/pdf/prescription_pdf.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/error_ui.dart';
 import '../../core/widgets/clinic_logo.dart';
 import '../../models/clinic_settings.dart';
 import '../../models/patient.dart';
@@ -111,18 +112,15 @@ class _PrescriptionSheetState extends State<PrescriptionSheet> {
       final file = File('${dir.path}/$fileName');
       await file.writeAsBytes(bytes);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('تم حفظ الوصفة في: ${file.path}'),
-          action: SnackBarAction(
-            label: 'فتح',
-            onPressed: () async {
-              await SharePlus.instance.share(
-                ShareParams(files: [XFile(file.path)]),
-              );
-            },
-          ),
-        ),
+      await showSuccessCheck(
+        context,
+        'تم حفظ الوصفة بنجاح',
+        actionLabel: 'فتح',
+        onAction: () async {
+          await SharePlus.instance.share(
+            ShareParams(files: [XFile(file.path)]),
+          );
+        },
       );
     } catch (e) {
       _showMessage('تعذّر حفظ الملف: $e');
@@ -212,7 +210,7 @@ class _PrescriptionSheetState extends State<PrescriptionSheet> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cloud_off, size: 48),
+                        const Icon(Icons.cloud_off_rounded, size: 48),
                         const SizedBox(height: 12),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
@@ -284,15 +282,15 @@ class _PrescriptionSheetState extends State<PrescriptionSheet> {
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.red.shade50,
-                                  border: Border.all(color: Colors.red),
+                                  color: Theme.of(context).colorScheme.errorContainer,
+                                  border: Border.all(color: Theme.of(context).colorScheme.error),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   'تنبيه — حساسية: ${patient.allergies}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.red,
+                                    color: Theme.of(context).colorScheme.error,
                                   ),
                                 ),
                               ),
@@ -360,7 +358,7 @@ class _PrescriptionSheetState extends State<PrescriptionSheet> {
                               width: 140,
                               height: 64,
                               decoration: BoxDecoration(
-                                border: Border.all(color: Colors.grey),
+                                border: Border.all(color: Theme.of(context).colorScheme.outline),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               alignment: Alignment.center,
@@ -381,22 +379,22 @@ class _PrescriptionSheetState extends State<PrescriptionSheet> {
                       children: [
                         ElevatedButton.icon(
                           onPressed: _busy ? null : _print,
-                          icon: const Icon(Icons.print),
+                          icon: const Icon(Icons.print_rounded),
                           label: const Text('طباعة'),
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : _saveAsFile,
-                          icon: const Icon(Icons.save_alt),
+                          icon: const Icon(Icons.save_alt_rounded),
                           label: const Text('حفظ كملف PDF'),
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : _share,
-                          icon: const Icon(Icons.share),
+                          icon: const Icon(Icons.share_rounded),
                           label: const Text('مشاركة'),
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : _sendViaTelegram,
-                          icon: const Icon(Icons.send),
+                          icon: const Icon(Icons.send_rounded),
                           label: const Text('إرسال عبر تلغرام'),
                         ),
                       ],

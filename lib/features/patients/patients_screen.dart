@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/error_ui.dart';
 import '../../models/patient.dart';
@@ -82,7 +84,6 @@ class _PatientsScreenState extends State<PatientsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المرضى')),
       body: Column(
         children: [
           Padding(
@@ -91,11 +92,11 @@ class _PatientsScreenState extends State<PatientsScreen> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'ابحث بالاسم أو رقم الهاتف...',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(Icons.clear_rounded),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _query = '');
@@ -110,7 +111,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.person_add),
+        icon: const Icon(Icons.person_add_rounded),
         label: const Text('إضافة مريض'),
       ),
     );
@@ -153,12 +154,12 @@ class _PatientsScreenState extends State<PatientsScreen> {
           itemCount: patients.length,
           itemBuilder: (context, index) {
             final patient = patients[index];
-            return _PatientTile(
+            return Entrance(index: index, child: _PatientTile(
               patient: patient,
               onTap: () => _openDetail(patient),
               onEdit: () => _openForm(patient: patient),
               onDelete: () => _confirmDelete(patient),
-            );
+            ));
           },
         );
       },
@@ -227,7 +228,7 @@ class _EmptyView extends StatelessWidget {
         child: Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 16),
         ),
       ),
     );
@@ -248,13 +249,13 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 48, color: Colors.red),
+            Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
               label: const Text('إعادة المحاولة'),
             ),
           ],

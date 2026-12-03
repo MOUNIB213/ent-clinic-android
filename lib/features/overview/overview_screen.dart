@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/error_ui.dart';
@@ -162,7 +164,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               }
               await _load();
               if (mounted) {
-                showSuccessSnackBar(context, 'تم تسجيل الدفعة.');
+                await showSuccessCheck(context, 'تم تسجيل الدفعة.');
               }
             } catch (e) {
               if (mounted) showErrorSnackBar(context, e);
@@ -189,7 +191,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
   Widget build(BuildContext context) {
     final today = todayString();
     return Scaffold(
-      appBar: AppBar(title: const Text('نظرة عامة')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: StreamBuilder<List<Appointment>>(
@@ -236,26 +237,26 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   crossAxisSpacing: 8,
                   childAspectRatio: 2.2,
                   children: [
-                    _StatCard(
+                    Entrance(index: 0, child: _StatCard(
                       label: 'مواعيد اليوم',
                       value: '${stats.appointmentsCount}',
-                      icon: Icons.calendar_month,
-                    ),
-                    _StatCard(
+                      icon: Icons.calendar_month_rounded,
+                    )),
+                    Entrance(index: 1, child: _StatCard(
                       label: 'مرضى تمت معاينتهم',
                       value: '${stats.completedVisits}',
-                      icon: Icons.medical_services,
-                    ),
-                    _StatCard(
+                      icon: Icons.medical_services_rounded,
+                    )),
+                    Entrance(index: 2, child: _StatCard(
                       label: 'مداخيل اليوم',
                       value: formatCurrency(stats.todayRevenue),
-                      icon: Icons.payments,
-                    ),
-                    _StatCard(
+                      icon: Icons.payments_rounded,
+                    )),
+                    Entrance(index: 3, child: _StatCard(
                       label: 'في الانتظار',
                       value: '${stats.waitingCount}',
-                      icon: Icons.hourglass_top,
-                    ),
+                      icon: Icons.hourglass_top_rounded,
+                    )),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -268,35 +269,35 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _QuickAction(
+                      child: Entrance(index: 0, child: _QuickAction(
                         label: 'مريض جديد',
-                        icon: Icons.person_add,
+                        icon: Icons.person_add_rounded,
                         onTap: _openNewPatient,
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _QuickAction(
+                      child: Entrance(index: 1, child: _QuickAction(
                         label: 'موعد جديد',
-                        icon: Icons.calendar_today,
+                        icon: Icons.calendar_today_rounded,
                         onTap: _openNewAppointment,
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _QuickAction(
+                      child: Entrance(index: 2, child: _QuickAction(
                         label: 'استشارة جديدة',
-                        icon: Icons.medical_services,
+                        icon: Icons.medical_services_rounded,
                         onTap: _openNewVisit,
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _QuickAction(
+                      child: Entrance(index: 3, child: _QuickAction(
                         label: 'دفعة جديدة',
-                        icon: Icons.payments,
+                        icon: Icons.payments_rounded,
                         onTap: _openNewPayment,
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -315,12 +316,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     ),
                   )
                 else
-                  ...waiting.map((appointment) {
+                  ...waiting.asMap().entries.map((entry) {
+                    final appointment = entry.value;
                     final minutes = waitMinutes(appointment);
-                    return Card(
+                    return Entrance(index: entry.key, child: Card(
                       margin: const EdgeInsets.only(bottom: 6),
                       child: ListTile(
-                        leading: const Icon(Icons.hourglass_top),
+                        leading: const Icon(Icons.hourglass_top_rounded),
                         title: Text(_patientName(appointment.patientId)),
                         subtitle: Text(
                           'الموعد: ${appointment.time}  •  ${appointmentStatusLabel(appointment.status)}',
@@ -336,7 +338,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                           patientName: _patientName(appointment.patientId),
                         ),
                       ),
-                    );
+                    ));
                   }),
                 const SizedBox(height: 20),
                 // ---- Today's appointments ----
@@ -353,8 +355,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     ),
                   )
                 else
-                  ...appointments.map((appointment) {
-                    return Card(
+                  ...appointments.asMap().entries.map((entry) {
+                    final appointment = entry.value;
+                    return Entrance(index: entry.key, child: Card(
                       margin: const EdgeInsets.only(bottom: 6),
                       child: ListTile(
                         leading: CircleAvatar(
@@ -382,7 +385,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                           patientName: _patientName(appointment.patientId),
                         ),
                       ),
-                    );
+                    ));
                   }),
                 const SizedBox(height: 20),
                 // ---- 7-day revenue chart ----
@@ -414,12 +417,12 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 // ---- Tomorrow's reminders ----
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.notifications_active),
+                    leading: const Icon(Icons.notifications_active_rounded),
                     title: const Text('تذكير مواعيد الغد'),
                     subtitle: const Text(
                       'أرسل تذكيراً عبر واتساب لمرضى الغد.',
                     ),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: _openReminders,
                   ),
                 ),
@@ -605,7 +608,7 @@ class _ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.red.shade50,
+      color: Theme.of(context).colorScheme.errorContainer,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -613,7 +616,7 @@ class _ErrorCard extends StatelessWidget {
           children: [
             Text(
               message,
-              style: TextStyle(color: Colors.red.shade800),
+              style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
             ),
             const SizedBox(height: 8),
             OutlinedButton(

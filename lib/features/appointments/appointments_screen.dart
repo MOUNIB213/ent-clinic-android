@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/error_ui.dart';
 import '../../models/appointment.dart';
@@ -140,7 +142,6 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المواعيد')),
       body: Column(
         children: [
           _buildDayNavigator(),
@@ -150,7 +151,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openForm,
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('حجز موعد'),
       ),
     );
@@ -162,7 +163,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(Icons.chevron_right_rounded),
             tooltip: 'اليوم السابق',
             onPressed: () => _changeDay(-1),
           ),
@@ -181,7 +182,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(Icons.chevron_left_rounded),
             tooltip: 'اليوم التالي',
             onPressed: () => _changeDay(1),
           ),
@@ -266,7 +267,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 child: Row(
                   children: [
                     const Icon(
-                      Icons.hourglass_top,
+                      Icons.hourglass_top_rounded,
                       color: Colors.orange,
                       size: 20,
                     ),
@@ -297,7 +298,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     final serviceName = appointment.serviceId == null
                         ? null
                         : _serviceNames[appointment.serviceId];
-                    return _AppointmentTile(
+                    return Entrance(index: index, child: _AppointmentTile(
                       appointment: appointment,
                       patientName: patientName,
                       serviceName: serviceName,
@@ -309,7 +310,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                         patientName: patientName,
                         serviceName: serviceName,
                       ),
-                    );
+                    ));
                   },
                 ),
               ),
@@ -373,7 +374,7 @@ class _EmptyView extends StatelessWidget {
         child: Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 16),
         ),
       ),
     );
@@ -394,13 +395,13 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 48, color: Colors.red),
+            Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
               label: const Text('إعادة المحاولة'),
             ),
           ],

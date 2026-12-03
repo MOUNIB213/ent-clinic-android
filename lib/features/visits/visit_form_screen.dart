@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/pdf/prescription_pdf.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/error_ui.dart';
 import '../../models/appointment.dart';
 import '../../models/patient.dart';
 import '../../models/visit.dart';
@@ -224,6 +225,11 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
             .setStatus(_selectedAppointmentId!, 'done');
       }
       if (!mounted) return;
+      await showSuccessCheck(
+        context,
+        _isEditing ? 'تم حفظ تعديلات الاستشارة' : 'تم تسجيل الاستشارة بنجاح',
+      );
+      if (!mounted) return;
       Navigator.of(context).pop(true);
     } on FirebaseUnavailableException catch (e) {
       if (!mounted) return;
@@ -255,7 +261,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cloud_off, size: 48),
+                        const Icon(Icons.cloud_off_rounded, size: 48),
                         const SizedBox(height: 12),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
@@ -298,15 +304,15 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade50,
-                            border: Border.all(color: Colors.red),
+                            color: Theme.of(context).colorScheme.errorContainer,
+                            border: Border.all(color: Theme.of(context).colorScheme.error),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             'تنبيه — حساسية: ${_selectedPatient!.allergies}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                              color: Theme.of(context).colorScheme.error,
                             ),
                           ),
                         ),
@@ -318,7 +324,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                         subtitle: Text(_date),
                         trailing: OutlinedButton.icon(
                           onPressed: _pickDate,
-                          icon: const Icon(Icons.calendar_today),
+                          icon: const Icon(Icons.calendar_today_rounded),
                           label: const Text('تغيير'),
                         ),
                       ),
@@ -419,7 +425,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                       const SizedBox(height: 20),
                       ElevatedButton.icon(
                         onPressed: _saving ? null : _save,
-                        icon: const Icon(Icons.save),
+                        icon: const Icon(Icons.save_rounded),
                         label: Text(_saving ? 'جارٍ الحفظ...' : 'حفظ الاستشارة'),
                       ),
                     ],
@@ -459,7 +465,7 @@ class _PatientPickerDialogState extends State<_PatientPickerDialog> {
             TextField(
               decoration: const InputDecoration(
                 labelText: 'بحث بالاسم أو رقم الملف',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(Icons.search_rounded),
               ),
               onChanged: (value) => setState(() => _query = value),
             ),

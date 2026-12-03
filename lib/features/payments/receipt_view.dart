@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/pdf/receipt_pdf.dart';
+import '../../core/utils/error_ui.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/clinic_logo.dart';
 import '../../models/payment.dart';
@@ -143,7 +144,7 @@ class ReceiptView extends StatelessWidget {
             alignment: WrapAlignment.center,
             children: [
               ElevatedButton.icon(
-                icon: const Icon(Icons.print),
+                icon: const Icon(Icons.print_rounded),
                 label: const Text('طباعة'),
                 onPressed: () async {
                   try {
@@ -156,15 +157,13 @@ class ReceiptView extends StatelessWidget {
                 },
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.save_alt),
+                icon: const Icon(Icons.save_alt_rounded),
                 label: const Text('حفظ PDF'),
                 onPressed: () async {
                   try {
-                    final file = await _savePdfFile();
+                    await _savePdfFile();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('تم حفظ الإيصال: ${file.path}')),
-                      );
+                      await showSuccessCheck(context, 'تم حفظ الإيصال');
                     }
                   } catch (e) {
                     if (context.mounted) _showError(context, e);
@@ -172,7 +171,7 @@ class ReceiptView extends StatelessWidget {
                 },
               ),
               OutlinedButton.icon(
-                icon: const Icon(Icons.share),
+                icon: const Icon(Icons.share_rounded),
                 label: const Text('مشاركة'),
                 onPressed: () async {
                   try {

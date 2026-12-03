@@ -1,9 +1,0 @@
-export 'appointment.dart';
-export 'attachment.dart';
-export 'backup.dart';
-export 'clinic_settings.dart';
-export 'inventory_item.dart';
-export 'patient.dart';
-export 'payment.dart';
-export 'service.dart';
-export 'visit.dart';

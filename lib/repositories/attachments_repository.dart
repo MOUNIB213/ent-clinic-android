@@ -60,14 +60,25 @@ class FirestoreAttachmentsRepository extends BaseRepository
   Attachment _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
       Attachment.fromMap(doc.data() ?? {}, doc.id);
 
+  /// In-memory ordering (newest first). Firestore queries in this app stay
+  /// single-field so no composite index is ever required; ordering is done
+  /// here, in memory. createdAt is an ISO-8601 string, so plain string
+  /// comparison orders it chronologically.
+  static int compareByCreatedAtDesc(Attachment a, Attachment b) =>
+      b.createdAt.compareTo(a.createdAt);
+
   @override
   Stream<List<Attachment>> watchByPatient(String patientId) {
     ensureAvailable();
-    return _col
-        .where('patientId', isEqualTo: patientId)
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snap) => snap.docs.map(_fromDoc).toList());
+    // Single-field query only (where on 'patientId'); newest first in
+    // memory so no composite Firestore index is required.
+    return _col.where('patientId', isEqualTo: patientId).snapshots().map(
+      (snap) {
+        final list = snap.docs.map(_fromDoc).toList()
+          ..sort(compareByCreatedAtDesc);
+        return list;
+      },
+    );
   }
 
   @override
@@ -80,11 +91,13 @@ class FirestoreAttachmentsRepository extends BaseRepository
   @override
   Future<List<Attachment>> getByPatient(String patientId) async {
     ensureAvailable();
-    final snap = await _col
-        .where('patientId', isEqualTo: patientId)
-        .orderBy('createdAt', descending: true)
-        .get();
-    return snap.docs.map(_fromDoc).toList();
+    // Single-field query only (where on 'patientId'); newest first in
+    // memory so no composite Firestore index is required.
+    final snap =
+        await _col.where('patientId', isEqualTo: patientId).get();
+    final list = snap.docs.map(_fromDoc).toList()
+      ..sort(compareByCreatedAtDesc);
+    return list;
   }
 
   @override

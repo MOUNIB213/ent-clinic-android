@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/pdf/prescription_pdf.dart';
 import '../../core/utils/date_utils.dart';
@@ -160,11 +162,10 @@ class _VisitsScreenState extends State<VisitsScreen> {
   Widget build(BuildContext context) {
     final filtered = _filtered;
     return Scaffold(
-      appBar: AppBar(title: const Text('الاستشارات')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(),
         tooltip: 'استشارة جديدة',
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add_rounded),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -175,7 +176,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cloud_off, size: 48),
+                        const Icon(Icons.cloud_off_rounded, size: 48),
                         const SizedBox(height: 12),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
@@ -194,7 +195,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
                       child: TextField(
                         decoration: const InputDecoration(
                           labelText: 'بحث باسم المريض',
-                          prefixIcon: Icon(Icons.search),
+                          prefixIcon: Icon(Icons.search_rounded),
                         ),
                         onChanged: (value) =>
                             setState(() => _searchQuery = value),
@@ -215,7 +216,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
                           _areaChip('general', 'عام'),
                           const SizedBox(width: 8),
                           ActionChip(
-                            avatar: const Icon(Icons.calendar_today, size: 18),
+                            avatar: const Icon(Icons.calendar_today_rounded, size: 18),
                             label: Text(_dateFilter ?? 'التاريخ'),
                             onPressed: _pickDateFilter,
                           ),
@@ -223,7 +224,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
                             Padding(
                               padding: const EdgeInsets.only(right: 4),
                               child: IconButton(
-                                icon: const Icon(Icons.clear),
+                                icon: const Icon(Icons.clear_rounded),
                                 tooltip: 'إلغاء فلتر التاريخ',
                                 onPressed: () =>
                                     setState(() => _dateFilter = null),
@@ -251,7 +252,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
                                   final visit = filtered[index];
                                   final patient =
                                       _patientsById[visit.patientId];
-                                  return Card(
+                                  return Entrance(index: index, child: Card(
                                     margin: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 4,
@@ -267,14 +268,14 @@ class _VisitsScreenState extends State<VisitsScreen> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       trailing: IconButton(
-                                        icon: const Icon(Icons.delete_outline),
+                                        icon: const Icon(Icons.delete_outline_rounded),
                                         tooltip: 'حذف',
                                         onPressed: () =>
                                             _confirmDelete(visit),
                                       ),
                                       onTap: () => _openDetail(visit),
                                     ),
-                                  );
+                                  ));
                                 },
                               ),
                             ),

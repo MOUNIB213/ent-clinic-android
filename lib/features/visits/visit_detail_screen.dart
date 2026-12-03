@@ -113,12 +113,12 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         title: const Text('تفاصيل الاستشارة'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit),
+            icon: const Icon(Icons.edit_rounded),
             tooltip: 'تعديل',
             onPressed: _edit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete),
+            icon: const Icon(Icons.delete_rounded),
             tooltip: 'حذف',
             onPressed: _confirmDelete,
           ),
@@ -149,15 +149,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        border: Border.all(color: Colors.red),
+                        color: Theme.of(context).colorScheme.errorContainer,
+                        border: Border.all(color: Theme.of(context).colorScheme.error),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         'تنبيه — حساسية: ${patient.allergies}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Colors.red,
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
                     ),
@@ -199,7 +199,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 ),
               );
             },
-            icon: const Icon(Icons.receipt_long),
+            icon: const Icon(Icons.receipt_long_rounded),
             label: const Text('عرض الوصفة'),
           ),
           const SizedBox(height: 20),

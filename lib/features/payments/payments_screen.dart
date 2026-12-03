@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
+import '../../core/widgets/motion.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/errors/firebase_unavailable_exception.dart';
+import '../../core/utils/error_ui.dart';
 import '../../core/utils/format_utils.dart';
 import '../../models/clinic_settings.dart';
 import '../../models/patient.dart';
@@ -144,10 +147,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               try {
                 if (initial == null) {
                   await _payments.add(draft);
-                  _snack('تم تسجيل الدفعة');
+                  await showSuccessCheck(context, 'تم تسجيل الدفعة');
                 } else {
                   await _payments.update(draft);
-                  _snack('تم تعديل الدفعة');
+                  await showSuccessCheck(context, 'تم تعديل الدفعة');
                 }
               } catch (e) {
                 _showError(e);
@@ -174,7 +177,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف', style: TextStyle(color: Colors.red)),
+            child: Text('حذف', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -182,7 +185,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     if (confirmed != true) return;
     try {
       await _payments.delete(payment.id);
-      _snack('تم حذف الدفعة');
+      await showSuccessCheck(context, 'تم حذف الدفعة');
     } catch (e) {
       _showError(e);
     }
@@ -264,29 +267,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget build(BuildContext context) {
     final range = _range;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('المدفوعات'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.file_download),
-            tooltip: 'تصدير CSV',
-            onPressed: () async {
-              try {
-                final all = await _payments.getByDateRange(
-                  range.from,
-                  range.to,
-                );
-                await _exportCsv(all);
-              } catch (e) {
-                _showError(e);
-              }
-            },
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('دفعة جديدة'),
       ),
       body: StreamBuilder<List<Payment>>(
@@ -300,7 +283,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+                    Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     const SizedBox(height: 12),
                     Text(
                       error is FirebaseUnavailableException
@@ -330,7 +313,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
-                  color: Colors.orange.shade100,
+                  color: Colors.orange.withValues(alpha: 0.16),
                   child: Text(_lookupError!, textAlign: TextAlign.center),
                 ),
               Padding(
@@ -345,6 +328,22 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         onSelected: (_) =>
                             setState(() => _period = period),
                       ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        try {
+                          final all = await _payments.getByDateRange(
+                            range.from,
+                            range.to,
+                          );
+                          await _exportCsv(all);
+                        } catch (e) {
+                          _showError(e);
+                        }
+                      },
+                      icon:
+                          const Icon(Icons.file_download_rounded, size: 18),
+                      label: const Text('تصدير CSV'),
+                    ),
                   ],
                 ),
               ),
@@ -380,16 +379,16 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                       children: [
                         Text(
                           'المجموع (${paymentPeriodLabels[_period]})',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
                           formatCurrency(total, currency: _currency),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
@@ -432,7 +431,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                               _patientName(payment.patientId);
                           final serviceName =
                               _serviceName(payment.serviceId);
-                          return Card(
+                          return Entrance(index: index, child: Card(
                             margin: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 4,
@@ -487,7 +486,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                 ],
                               ),
                             ),
-                          );
+                          ));
                         },
                       ),
               ),

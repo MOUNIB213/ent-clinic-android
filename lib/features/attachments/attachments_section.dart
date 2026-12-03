@@ -120,7 +120,7 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
     if (!confirmed || !mounted) return;
     try {
       await _repository.delete(attachment.id);
-      if (mounted) showSuccessSnackBar(context, 'تم حذف المرفق.');
+      if (mounted) await showSuccessCheck(context, 'تم حذف المرفق.');
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);
     }
@@ -136,17 +136,17 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library),
+              leading: const Icon(Icons.photo_library_rounded),
               title: const Text('صورة من المعرض'),
               onTap: () => Navigator.of(context).pop(_PickSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_camera),
+              leading: const Icon(Icons.photo_camera_rounded),
               title: const Text('التقاط صورة بالكاميرا'),
               onTap: () => Navigator.of(context).pop(_PickSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.attach_file),
+              leading: const Icon(Icons.attach_file_rounded),
               title: const Text('ملف (PDF أو مستند...)'),
               onTap: () => Navigator.of(context).pop(_PickSource.file),
             ),
@@ -300,7 +300,7 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
       );
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        showSuccessSnackBar(context, 'تم رفع «$fileName» بنجاح.');
+        await showSuccessCheck(context, 'تم رفع «$fileName» بنجاح.');
       }
     } on FirebaseUnavailableException catch (e) {
       if (mounted) {
@@ -332,7 +332,7 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
             ),
             TextButton.icon(
               onPressed: _add,
-              icon: const Icon(Icons.attach_file),
+              icon: const Icon(Icons.attach_file_rounded),
               label: const Text('إضافة مرفق'),
             ),
           ],
@@ -375,10 +375,10 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
                   child: ListTile(
                     leading: Icon(
                       isImage
-                          ? Icons.image
+                          ? Icons.image_rounded
                           : isPdf
-                              ? Icons.picture_as_pdf
-                              : Icons.insert_drive_file,
+                              ? Icons.picture_as_pdf_rounded
+                              : Icons.insert_drive_file_rounded,
                     ),
                     title: Text(attachment.fileName),
                     subtitle: Text(
@@ -389,7 +389,7 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
                       ].join('  •  '),
                     ),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete),
+                      icon: const Icon(Icons.delete_rounded),
                       tooltip: 'حذف',
                       onPressed: () => _confirmDelete(attachment),
                     ),
@@ -432,7 +432,7 @@ class _SectionError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(message, style: TextStyle(color: Colors.red.shade700)),
+      child: Text(message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
     );
   }
 }

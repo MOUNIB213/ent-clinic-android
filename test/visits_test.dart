@@ -416,6 +416,9 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('حفظ الاستشارة'), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('حفظ الاستشارة'));
+      // The save shows the success overlay first (auto-dismiss 1600 ms),
+      // then the form pops.
+      await tester.pump(const Duration(milliseconds: 2000));
       await tester.pumpAndSettle();
 
       expect(find.text('اختر المريض أولاً.'), findsOneWidget);
@@ -456,6 +459,10 @@ void main() {
       );
       await tester.scrollUntilVisible(find.text('حفظ الاستشارة'), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('حفظ الاستشارة'));
+      await tester.pump(); // let the save run and the overlay appear
+      // The save shows the success overlay first (auto-dismiss 1600 ms),
+      // then the form pops.
+      await tester.pump(const Duration(milliseconds: 2000));
       await tester.pumpAndSettle();
 
       expect(visits.visits, hasLength(1));

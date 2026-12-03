@@ -157,7 +157,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('التقارير')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -192,7 +191,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             child: Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(Icons.chevron_right_rounded),
                   tooltip: 'الشهر السابق',
                   onPressed: () => _changeMonth(previousMonth(_month)),
                 ),
@@ -206,7 +205,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(Icons.chevron_left_rounded),
                   tooltip: 'الشهر التالي',
                   onPressed: () => _changeMonth(nextMonth(_month)),
                 ),
@@ -226,29 +225,29 @@ class _ReportsScreenState extends State<ReportsScreen> {
             _StatCard(
               label: 'إيرادات الشهر',
               value: formatCurrency(report.revenue, currency: _currency),
-              icon: Icons.payments,
+              icon: Icons.payments_rounded,
             ),
             _StatCard(
               label: 'مرضى جدد',
               value: '${report.newPatients}',
-              icon: Icons.person_add,
+              icon: Icons.person_add_rounded,
             ),
             _StatCard(
               label: 'الاستشارات',
               value: '${report.visitsCount}',
-              icon: Icons.medical_services,
+              icon: Icons.medical_services_rounded,
             ),
             _StatCard(
               label: 'المواعيد',
               value: '${report.appointmentsCount}',
-              icon: Icons.calendar_month,
+              icon: Icons.calendar_month_rounded,
             ),
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'ملاحظة: المرضى المسجلون قبل إضافة تاريخ الإنشاء لا يُحتسبون ضمن «مرضى جدد».',
-          style: TextStyle(fontSize: 12, color: Colors.grey),
+          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
         _SectionTitle(title: 'أكثر التشخيصات شيوعاً'),
@@ -278,7 +277,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _exporting ? null : _exportPdf,
-                icon: const Icon(Icons.picture_as_pdf),
+                icon: const Icon(Icons.picture_as_pdf_rounded),
                 label: const Text('تصدير PDF'),
               ),
             ),
@@ -286,7 +285,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _exporting ? null : _exportCsv,
-                icon: const Icon(Icons.table_chart),
+                icon: const Icon(Icons.table_chart_rounded),
                 label: const Text('تصدير CSV'),
               ),
             ),
@@ -299,7 +298,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               MaterialPageRoute(builder: (_) => const RemindersScreen()),
             );
           },
-          icon: const Icon(Icons.notifications_active),
+          icon: const Icon(Icons.notifications_active_rounded),
           label: const Text('تذكير مواعيد الغد عبر واتساب'),
         ),
       ],

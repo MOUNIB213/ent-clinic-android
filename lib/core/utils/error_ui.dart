@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../errors/firebase_unavailable_exception.dart';
+import '../widgets/success_overlay.dart' as success_overlay;
 
 /// Arabic message for any error surfaced from Firestore or the network.
 ///
@@ -25,14 +26,23 @@ void showErrorSnackBar(BuildContext context, Object error) {
   );
 }
 
-/// Shows a short green confirmation SnackBar.
-void showSuccessSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: Colors.green.shade700,
-      duration: const Duration(seconds: 3),
-    ),
+/// Shows a success confirmation as the animated success overlay: a large
+/// checkmark that draws itself in, plus [message], auto-dismissing.
+///
+/// Replaces the old plain green success SnackBar everywhere. The future
+/// completes when the overlay dismisses, so callers that navigate after
+/// a save should `await` it first and pop afterwards.
+Future<void> showSuccessCheck(
+  BuildContext context,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  return success_overlay.showSuccessCheck(
+    context,
+    message,
+    actionLabel: actionLabel,
+    onAction: onAction,
   );
 }
 

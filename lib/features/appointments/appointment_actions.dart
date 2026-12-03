@@ -35,7 +35,7 @@ Future<void> showAppointmentActions(
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -82,7 +82,7 @@ Future<void> showAppointmentActions(
                       );
                       if (context.mounted) {
                         Navigator.of(sheetContext).pop();
-                        showSuccessSnackBar(
+                        await showSuccessCheck(
                           context,
                           'تم تحديث حالة الموعد إلى «${appointmentStatusLabel(action.targetStatus)}»',
                         );
@@ -110,7 +110,7 @@ Future<void> showAppointmentActions(
                         ),
                       );
                     },
-                    icon: const Icon(Icons.edit),
+                    icon: const Icon(Icons.edit_rounded),
                     label: const Text('تعديل'),
                   ),
                 ),
@@ -134,13 +134,13 @@ Future<void> showAppointmentActions(
                         await appointmentsRepository.delete(appointment.id);
                         if (context.mounted) {
                           Navigator.of(sheetContext).pop();
-                          showSuccessSnackBar(context, 'تم حذف الموعد');
+                          await showSuccessCheck(context, 'تم حذف الموعد');
                         }
                       } catch (e) {
                         if (context.mounted) showErrorSnackBar(context, e);
                       }
                     },
-                    icon: const Icon(Icons.delete),
+                    icon: const Icon(Icons.delete_rounded),
                     label: const Text('حذف'),
                   ),
                 ),
@@ -170,23 +170,33 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (status) {
-      'booked' => Colors.blue,
-      'arrived' => Colors.orange,
-      'in_consult' => Colors.purple,
-      'done' => Colors.green,
-      'cancelled' => Colors.red,
-      'no_show' => Colors.grey,
-      _ => Colors.grey,
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Tonal chips: soft tinted background + strong text. "Done" is the
+    // primary completed state, so it uses the solid primary color.
+    final (Color bg, Color fg) = switch (status) {
+      'booked' => (scheme.primaryContainer, scheme.onPrimaryContainer),
+      'arrived' => (
+          Colors.orange.withValues(alpha: isDark ? 0.22 : 0.14),
+          isDark ? const Color(0xFFFDBA74) : Colors.orange.shade800,
+        ),
+      'in_consult' => (
+          const Color(0xFF1D4ED8).withValues(alpha: isDark ? 0.28 : 0.12),
+          isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+        ),
+      'done' => (scheme.primary, scheme.onPrimary),
+      'cancelled' => (scheme.errorContainer, scheme.onErrorContainer),
+      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
     };
     return Chip(
       label: Text(
         appointmentStatusLabel(status),
-        style: const TextStyle(color: Colors.white, fontSize: 12),
+        style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w600),
       ),
-      backgroundColor: color,
+      backgroundColor: bg,
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
+      side: BorderSide.none,
     );
   }
 }

@@ -35,6 +35,13 @@ class FirestorePaymentsRepository extends BaseRepository
   Payment _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
       Payment.fromMap(doc.data() ?? {}, doc.id);
 
+  /// In-memory ordering (newest first). Firestore queries in this app stay
+  /// single-field so no composite index is ever required; ordering is done
+  /// here, in memory. Dates are `YYYY-MM-DD`, so plain string comparison
+  /// orders them chronologically.
+  static int compareByDateDesc(Payment a, Payment b) =>
+      b.date.compareTo(a.date);
+
   @override
   Stream<List<Payment>> watchAll() {
     ensureAvailable();
@@ -53,6 +60,8 @@ class FirestorePaymentsRepository extends BaseRepository
   @override
   Future<List<Payment>> getByDateRange(String fromDate, String toDate) async {
     ensureAvailable();
+    // Range filter + orderBy on the SAME field ('date'): no composite
+    // index is required, so this query stays as it is.
     final snap = await _col
         .where('date', isGreaterThanOrEqualTo: fromDate)
         .where('date', isLessThanOrEqualTo: toDate)
@@ -64,21 +73,25 @@ class FirestorePaymentsRepository extends BaseRepository
   @override
   Future<List<Payment>> getByPatient(String patientId) async {
     ensureAvailable();
-    final snap = await _col
-        .where('patientId', isEqualTo: patientId)
-        .orderBy('date', descending: true)
-        .get();
-    return snap.docs.map(_fromDoc).toList();
+    // Single-field query only (where on 'patientId'); newest first in
+    // memory so no composite Firestore index is required.
+    final snap =
+        await _col.where('patientId', isEqualTo: patientId).get();
+    final list = snap.docs.map(_fromDoc).toList()
+      ..sort(compareByDateDesc);
+    return list;
   }
 
   @override
   Future<List<Payment>> getByService(String serviceId) async {
     ensureAvailable();
-    final snap = await _col
-        .where('serviceId', isEqualTo: serviceId)
-        .orderBy('date', descending: true)
-        .get();
-    return snap.docs.map(_fromDoc).toList();
+    // Single-field query only (where on 'serviceId'); newest first in
+    // memory so no composite Firestore index is required.
+    final snap =
+        await _col.where('serviceId', isEqualTo: serviceId).get();
+    final list = snap.docs.map(_fromDoc).toList()
+      ..sort(compareByDateDesc);
+    return list;
   }
 
   @override

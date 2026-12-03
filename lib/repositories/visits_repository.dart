@@ -36,6 +36,13 @@ class FirestoreVisitsRepository extends BaseRepository
   Visit _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) =>
       Visit.fromMap(doc.data() ?? {}, doc.id);
 
+  /// In-memory ordering (newest first). Firestore queries in this app stay
+  /// single-field so no composite index is ever required; ordering is done
+  /// here, in memory. Dates are `YYYY-MM-DD`, so plain string comparison
+  /// orders them chronologically.
+  static int compareByDateDesc(Visit a, Visit b) =>
+      b.date.compareTo(a.date);
+
   @override
   Stream<List<Visit>> watchAll() {
     ensureAvailable();
@@ -55,26 +62,34 @@ class FirestoreVisitsRepository extends BaseRepository
   @override
   Stream<List<Visit>> watchByPatient(String patientId) {
     ensureAvailable();
-    return _col
-        .where('patientId', isEqualTo: patientId)
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snap) => snap.docs.map(_fromDoc).toList());
+    // Single-field query only (where on 'patientId'); newest first in
+    // memory so no composite Firestore index is required.
+    return _col.where('patientId', isEqualTo: patientId).snapshots().map(
+      (snap) {
+        final list = snap.docs.map(_fromDoc).toList()
+          ..sort(compareByDateDesc);
+        return list;
+      },
+    );
   }
 
   @override
   Future<List<Visit>> getByPatient(String patientId) async {
     ensureAvailable();
-    final snap = await _col
-        .where('patientId', isEqualTo: patientId)
-        .orderBy('date', descending: true)
-        .get();
-    return snap.docs.map(_fromDoc).toList();
+    // Single-field query only (where on 'patientId'); newest first in
+    // memory so no composite Firestore index is required.
+    final snap =
+        await _col.where('patientId', isEqualTo: patientId).get();
+    final list = snap.docs.map(_fromDoc).toList()
+      ..sort(compareByDateDesc);
+    return list;
   }
 
   @override
   Future<List<Visit>> getByDateRange(String fromDate, String toDate) async {
     ensureAvailable();
+    // Range filter + orderBy on the SAME field ('date'): no composite
+    // index is required, so this query stays as it is.
     final snap = await _col
         .where('date', isGreaterThanOrEqualTo: fromDate)
         .where('date', isLessThanOrEqualTo: toDate)

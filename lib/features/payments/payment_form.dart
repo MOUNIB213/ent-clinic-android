@@ -113,7 +113,7 @@ class _PaymentFormState extends State<PaymentForm> {
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'المبلغ (د.ج) *',
-                prefixIcon: Icon(Icons.payments),
+                prefixIcon: Icon(Icons.payments_rounded),
               ),
               validator: (value) {
                 final amount = num.tryParse((value ?? '').trim());
@@ -126,7 +126,7 @@ class _PaymentFormState extends State<PaymentForm> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.calendar_today, size: 20),
+                const Icon(Icons.calendar_today_rounded, size: 20),
                 const SizedBox(width: 8),
                 Text('التاريخ: $_date'),
                 const Spacer(),
@@ -141,7 +141,7 @@ class _PaymentFormState extends State<PaymentForm> {
               initialValue: _method,
               decoration: const InputDecoration(
                 labelText: 'طريقة الدفع',
-                prefixIcon: Icon(Icons.credit_card),
+                prefixIcon: Icon(Icons.credit_card_rounded),
               ),
               items: const [
                 DropdownMenuItem(value: 'cash', child: Text('نقداً')),
@@ -174,11 +174,11 @@ class _PaymentFormState extends State<PaymentForm> {
                   focusNode: focusNode,
                   decoration: InputDecoration(
                     labelText: 'المريض (اختياري — ابحث بالاسم أو الهاتف)',
-                    prefixIcon: const Icon(Icons.person),
+                    prefixIcon: const Icon(Icons.person_rounded),
                     suffixIcon: _patientId == null
                         ? null
                         : IconButton(
-                            icon: const Icon(Icons.clear),
+                            icon: const Icon(Icons.clear_rounded),
                             onPressed: () {
                               controller.clear();
                               setState(() => _patientId = null);
@@ -198,7 +198,7 @@ class _PaymentFormState extends State<PaymentForm> {
               initialValue: _serviceId,
               decoration: const InputDecoration(
                 labelText: 'الخدمة (اختياري)',
-                prefixIcon: Icon(Icons.medical_services),
+                prefixIcon: Icon(Icons.medical_services_rounded),
               ),
               items: [
                 const DropdownMenuItem<String?>(
@@ -218,7 +218,7 @@ class _PaymentFormState extends State<PaymentForm> {
               controller: _noteController,
               decoration: const InputDecoration(
                 labelText: 'ملاحظة (اختياري)',
-                prefixIcon: Icon(Icons.note),
+                prefixIcon: Icon(Icons.note_rounded),
               ),
               maxLines: 2,
             ),

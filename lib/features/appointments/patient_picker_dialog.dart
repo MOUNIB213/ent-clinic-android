@@ -52,7 +52,7 @@ class _PatientPickerDialogState extends State<_PatientPickerDialog> {
             TextField(
               decoration: const InputDecoration(
                 hintText: 'ابحث بالاسم أو رقم الهاتف...',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(Icons.search_rounded),
               ),
               onChanged: (value) => setState(() => _query = value),
             ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/errors/firebase_unavailable_exception.dart';
+import '../../core/utils/error_ui.dart';
 import '../../core/utils/format_utils.dart';
 import '../../models/service.dart';
 import '../../repositories/appointments_repository.dart';
@@ -154,10 +157,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     try {
       if (initial == null) {
         await _services.add(service);
-        _snack('تمت إضافة الخدمة');
+        await showSuccessCheck(context, 'تمت إضافة الخدمة');
       } else {
         await _services.update(service);
-        _snack('تم تعديل الخدمة');
+        await showSuccessCheck(context, 'تم تعديل الخدمة');
       }
     } catch (e) {
       _showError(e);
@@ -183,7 +186,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           durationMin: common.durationMin,
         ),
       );
-      _snack('تمت إضافة «${common.name}»');
+      await showSuccessCheck(context, 'تمت إضافة «${common.name}»');
     } catch (e) {
       _showError(e);
     }
@@ -241,7 +244,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف', style: TextStyle(color: Colors.red)),
+            child: Text('حذف', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -249,7 +252,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (confirmed != true) return;
     try {
       await _services.delete(service.id);
-      _snack('تم حذف الخدمة');
+      await showSuccessCheck(context, 'تم حذف الخدمة');
     } catch (e) {
       _showError(e);
     }
@@ -258,10 +261,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الخدمات')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('خدمة جديدة'),
       ),
       body: StreamBuilder<List<Service>>(
@@ -275,7 +277,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+                    Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     const SizedBox(height: 12),
                     Text(
                       error is FirebaseUnavailableException
@@ -349,14 +351,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 )
               else
                 for (final service in services)
-                  Card(
+                  Entrance(index: services.indexOf(service), child: Card(
                     margin: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 4,
                     ),
                     child: ListTile(
                       leading: const CircleAvatar(
-                        child: Icon(Icons.medical_services),
+                        child: Icon(Icons.medical_services_rounded),
                       ),
                       title: Text(
                         service.name,
@@ -385,7 +387,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
             ],
           );
         },

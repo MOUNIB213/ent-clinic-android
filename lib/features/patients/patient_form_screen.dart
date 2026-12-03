@@ -129,10 +129,11 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
         );
       }
       if (!mounted) return;
-      showSuccessSnackBar(
+      await showSuccessCheck(
         context,
         _isEditing ? 'تم حفظ تعديلات المريض' : 'تمت إضافة المريض بنجاح',
       );
+      if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);
@@ -165,7 +166,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'الاسم الكامل *',
-                prefixIcon: Icon(Icons.person),
+                prefixIcon: Icon(Icons.person_rounded),
               ),
               textInputAction: TextInputAction.next,
               validator: (value) {
@@ -180,7 +181,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               controller: _phoneController,
               decoration: const InputDecoration(
                 labelText: 'رقم الهاتف',
-                prefixIcon: Icon(Icons.phone),
+                prefixIcon: Icon(Icons.phone_rounded),
               ),
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
@@ -188,14 +189,14 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.cake),
+              leading: const Icon(Icons.cake_rounded),
               title: Text(
                 _birthDate.isEmpty ? 'تاريخ الميلاد' : _birthDate,
               ),
               trailing: _birthDate.isEmpty
-                  ? const Icon(Icons.calendar_today)
+                  ? const Icon(Icons.calendar_today_rounded)
                   : IconButton(
-                      icon: const Icon(Icons.clear),
+                      icon: const Icon(Icons.clear_rounded),
                       tooltip: 'مسح التاريخ',
                       onPressed: () => setState(() => _birthDate = ''),
                     ),
@@ -207,7 +208,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               initialValue: _bloodType.isEmpty ? null : _bloodType,
               decoration: const InputDecoration(
                 labelText: 'زمرة الدم',
-                prefixIcon: Icon(Icons.bloodtype),
+                prefixIcon: Icon(Icons.bloodtype_rounded),
               ),
               items: bloodTypes
                   .map(
@@ -233,7 +234,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               controller: _allergiesController,
               decoration: const InputDecoration(
                 labelText: 'الحساسية',
-                prefixIcon: Icon(Icons.warning_amber),
+                prefixIcon: Icon(Icons.warning_amber_rounded),
                 hintText: 'مثال: البنسلين، الغبار...',
               ),
               textInputAction: TextInputAction.next,
@@ -243,7 +244,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               controller: _addressController,
               decoration: const InputDecoration(
                 labelText: 'العنوان',
-                prefixIcon: Icon(Icons.home),
+                prefixIcon: Icon(Icons.home_rounded),
               ),
               textInputAction: TextInputAction.next,
             ),
@@ -252,7 +253,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
               controller: _chronicController,
               decoration: const InputDecoration(
                 labelText: 'الأمراض المزمنة / ملاحظات',
-                prefixIcon: Icon(Icons.notes),
+                prefixIcon: Icon(Icons.notes_rounded),
               ),
               maxLines: 3,
             ),
@@ -267,7 +268,7 @@ class _PatientFormScreenState extends State<PatientFormScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.save),
+                    : const Icon(Icons.save_rounded),
                 label: Text(_isEditing ? 'حفظ التعديلات' : 'إضافة المريض'),
               ),
             ),

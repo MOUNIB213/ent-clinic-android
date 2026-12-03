@@ -135,7 +135,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                               ].join(' • '),
                             ),
                             trailing: IconButton(
-                              icon: const Icon(Icons.chat),
+                              icon: const Icon(Icons.chat_rounded),
                               color: Theme.of(context).colorScheme.secondary,
                               tooltip: hasPhone
                                   ? 'تذكير عبر واتساب'

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/motion.dart';
+
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/error_ui.dart';
 import '../../models/inventory_item.dart';
 import '../../repositories/inventory_repository.dart';
 import 'inventory_alerts.dart';
@@ -221,7 +224,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.calendar_today, size: 20),
+                          const Icon(Icons.calendar_today_rounded, size: 20),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -301,10 +304,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     try {
       if (initial == null) {
         await _inventory.add(item);
-        _snack('تمت إضافة العنصر');
+        await showSuccessCheck(context, 'تمت إضافة العنصر');
       } else {
         await _inventory.update(item);
-        _snack('تم تعديل العنصر');
+        await showSuccessCheck(context, 'تم تعديل العنصر');
       }
     } catch (e) {
       _showError(e);
@@ -324,7 +327,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف', style: TextStyle(color: Colors.red)),
+            child: Text('حذف', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -332,7 +335,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     if (confirmed != true) return;
     try {
       await _inventory.delete(item.id);
-      _snack('تم حذف العنصر');
+      await showSuccessCheck(context, 'تم حذف العنصر');
     } catch (e) {
       _showError(e);
     }
@@ -341,10 +344,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المخزون')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('عنصر جديد'),
       ),
       body: StreamBuilder<List<InventoryItem>>(
@@ -358,7 +360,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+                    Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     const SizedBox(height: 12),
                     Text(
                       error is FirebaseUnavailableException
@@ -400,13 +402,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: _alertsOnly
-                          ? Colors.red.shade100
+                          ? Theme.of(context).colorScheme.errorContainer
                           : (counts.lowStock + counts.expired + counts.expiringSoon > 0
-                              ? Colors.orange.shade100
-                              : Colors.green.shade50),
+                              ? Colors.orange.withValues(alpha: 0.16)
+                              : Theme.of(context).colorScheme.primaryContainer),
                       borderRadius: BorderRadius.circular(12),
                       border: _alertsOnly
-                          ? Border.all(color: Colors.red, width: 2)
+                          ? Border.all(color: Theme.of(context).colorScheme.error, width: 2)
                           : null,
                     ),
                     child: Column(
@@ -435,7 +437,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 child: TextField(
                   decoration: const InputDecoration(
                     labelText: 'بحث بالاسم أو الوحدة أو الملاحظات',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: Icon(Icons.search_rounded),
                   ),
                   onChanged: (value) => setState(() => _query = value),
                 ),
@@ -479,13 +481,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           final isAlert = item.isLowStock ||
                               status != ExpiryStatus.ok;
                           final rowColor = status == ExpiryStatus.expired
-                              ? Colors.red.shade100
+                              ? Theme.of(context).colorScheme.errorContainer
                               : status == ExpiryStatus.expiringSoon
-                                  ? Colors.orange.shade100
+                                  ? Colors.orange.withValues(alpha: 0.16)
                                   : item.isLowStock
-                                      ? Colors.amber.shade100
+                                      ? Colors.amber.withValues(alpha: 0.16)
                                       : null;
-                          return Card(
+                          return Entrance(index: index, child: Card(
                             color: rowColor,
                             margin: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -494,12 +496,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             child: ListTile(
                               leading: CircleAvatar(
                                 backgroundColor: isAlert
-                                    ? Colors.red
+                                    ? Theme.of(context).colorScheme.error
                                     : Theme.of(context).colorScheme.primary,
                                 child: Icon(
                                   item.category == 'medicine'
-                                      ? Icons.medication
-                                      : Icons.inventory_2,
+                                      ? Icons.medication_rounded
+                                      : Icons.inventory_2_rounded,
                                   color: Colors.white,
                                 ),
                               ),
@@ -527,7 +529,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.remove),
+                                    icon: const Icon(Icons.remove_rounded),
                                     tooltip: 'إنقاص',
                                     onPressed: item.quantity > 0
                                         ? () => _adjustQuantity(item, -1)
@@ -549,7 +551,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.add),
+                                    icon: const Icon(Icons.add_rounded),
                                     tooltip: 'زيادة',
                                     onPressed: () =>
                                         _adjustQuantity(item, 1),
@@ -576,7 +578,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 ],
                               ),
                             ),
-                          );
+                          ));
                         },
                       ),
               ),

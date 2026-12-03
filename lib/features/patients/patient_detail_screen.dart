@@ -124,12 +124,12 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         title: Text('ملف ${patient.fullName}'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit),
+            icon: const Icon(Icons.edit_rounded),
             tooltip: 'تعديل',
             onPressed: _openEdit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete),
+            icon: const Icon(Icons.delete_rounded),
             tooltip: 'حذف',
             onPressed: _delete,
           ),
@@ -194,9 +194,12 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             if (patient.phone.isNotEmpty)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.phone),
+                leading: const Icon(Icons.phone_rounded),
                 title: Text(patient.phone, textDirection: TextDirection.ltr),
-                trailing: const Icon(Icons.call, color: Colors.green),
+                trailing: Icon(
+                  Icons.call_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onTap: _callPhone,
               ),
             if (age > 0)
@@ -219,19 +222,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                 margin: const EdgeInsets.only(top: 12),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  border: Border.all(color: Colors.red.shade300),
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  border: Border.all(color: Theme.of(context).colorScheme.error),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber, color: Colors.red.shade700),
+                    Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'تنبيه حساسية: ${patient.allergies}',
                         style: TextStyle(
-                          color: Colors.red.shade800,
+                          color: Theme.of(context).colorScheme.onErrorContainer,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -275,7 +278,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                 (visit) => Card(
                   margin: const EdgeInsets.only(bottom: 6),
                   child: ListTile(
-                    leading: const Icon(Icons.medical_services),
+                    leading: const Icon(Icons.medical_services_rounded),
                     title: Text(
                       visit.diagnosis.isNotEmpty
                           ? visit.diagnosis
@@ -286,7 +289,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                     subtitle: Text(
                       '${visit.date}  •  ${visitAreaLabel(visit.area)}',
                     ),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: () => _showVisitDetails(visit),
                   ),
                 ),
@@ -424,7 +427,7 @@ class _SectionEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(message, style: TextStyle(color: Colors.grey.shade600)),
+      child: Text(message, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
     );
   }
 }
@@ -440,7 +443,7 @@ class _SectionError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off, color: Colors.red, size: 20),
+          Icon(Icons.cloud_off_rounded, color: Theme.of(context).colorScheme.error, size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(message)),
         ],

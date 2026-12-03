@@ -268,7 +268,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _adminUsernameController,
                 decoration: const InputDecoration(
                   labelText: 'اسم المستخدم',
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: Icon(Icons.person_rounded),
                 ),
                 textInputAction: TextInputAction.next,
               ),
@@ -278,7 +278,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: true,
                 decoration: const InputDecoration(
                   labelText: 'كلمة المرور',
-                  prefixIcon: Icon(Icons.lock),
+                  prefixIcon: Icon(Icons.lock_rounded),
                 ),
                 textInputAction:
                     _isFirstRun ? TextInputAction.next : TextInputAction.done,
@@ -291,7 +291,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'تأكيد كلمة المرور',
-                    prefixIcon: Icon(Icons.lock_outline),
+                    prefixIcon: Icon(Icons.lock_outline_rounded),
                   ),
                   onSubmitted: (_) => _submitAdmin(),
                 ),
@@ -326,7 +326,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'البريد الإلكتروني',
-                  prefixIcon: Icon(Icons.email),
+                  prefixIcon: Icon(Icons.email_rounded),
                 ),
                 textInputAction: TextInputAction.next,
               ),
@@ -336,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: true,
                 decoration: const InputDecoration(
                   labelText: 'كلمة السر',
-                  prefixIcon: Icon(Icons.lock),
+                  prefixIcon: Icon(Icons.lock_rounded),
                 ),
                 onSubmitted: (_) => _submitEmail(),
               ),
@@ -394,7 +394,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ] else ...[
                   OutlinedButton.icon(
                     onPressed: _startTelegramLogin,
-                    icon: const Icon(Icons.send),
+                    icon: const Icon(Icons.send_rounded),
                     label: const Text('الدخول عبر تلغرام'),
                   ),
                 ],
@@ -438,7 +438,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Text(
       message,
       textAlign: TextAlign.center,
-      style: const TextStyle(color: Colors.red),
+      style: TextStyle(color: Theme.of(context).colorScheme.error),
     );
   }
 }

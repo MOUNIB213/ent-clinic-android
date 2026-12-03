@@ -168,10 +168,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
         );
       }
       if (!mounted) return;
-      showSuccessSnackBar(
+      await showSuccessCheck(
         context,
         _isEditing ? 'تم حفظ تعديلات الموعد' : 'تم حجز الموعد بنجاح',
       );
+      if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);
@@ -193,7 +194,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person),
+              leading: const Icon(Icons.person_rounded),
               title: Text(
                 _patient == null
                     ? 'اختيار المريض *'
@@ -202,19 +203,19 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               subtitle: _patient == null
                   ? null
                   : Text(_patient!.phone),
-              trailing: const Icon(Icons.search),
+              trailing: const Icon(Icons.search_rounded),
               onTap: _pickPatient,
             ),
             const Divider(),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today),
+              leading: const Icon(Icons.calendar_today_rounded),
               title: Text('التاريخ: $_date'),
               onTap: _pickDate,
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.access_time),
+              leading: const Icon(Icons.access_time_rounded),
               title: Text(
                 _time == null ? 'اختيار الوقت *' : 'الوقت: $_timeString',
               ),
@@ -226,7 +227,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               controller: _reasonController,
               decoration: const InputDecoration(
                 labelText: 'سبب الزيارة',
-                prefixIcon: Icon(Icons.note_alt),
+                prefixIcon: Icon(Icons.note_alt_rounded),
               ),
               maxLines: 2,
             ),
@@ -235,7 +236,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               initialValue: _serviceId,
               decoration: const InputDecoration(
                 labelText: 'الخدمة (اختياري)',
-                prefixIcon: Icon(Icons.medical_services),
+                prefixIcon: Icon(Icons.medical_services_rounded),
               ),
               items: [
                 const DropdownMenuItem<String>(
@@ -262,7 +263,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.save),
+                    : const Icon(Icons.save_rounded),
                 label: Text(_isEditing ? 'حفظ التعديلات' : 'حجز الموعد'),
               ),
             ),

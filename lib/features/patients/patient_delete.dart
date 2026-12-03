@@ -53,7 +53,7 @@ Future<bool> confirmAndDeletePatient(
   try {
     await patientsRepository.deleteCascade(patient.id);
     if (context.mounted) {
-      showSuccessSnackBar(context, 'تم حذف المريض وسجلاته');
+      await showSuccessCheck(context, 'تم حذف المريض وسجلاته');
     }
     return true;
   } catch (e) {

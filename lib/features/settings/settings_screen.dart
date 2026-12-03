@@ -10,7 +10,9 @@ import '../../core/backup/backup_service.dart';
 import '../../core/errors/firebase_unavailable_exception.dart';
 import '../../core/firebase/firebase_options.dart';
 import '../../core/services/session_service.dart';
+import '../../core/theme/theme_controller.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/error_ui.dart';
 import '../../models/backup.dart';
 import '../../models/clinic_settings.dart';
 import '../../repositories/repositories.dart';
@@ -22,11 +24,15 @@ import '../../repositories/repositories.dart';
 /// is shown, and the token field starts empty — typing a new token
 /// replaces it, leaving it empty keeps the stored one.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, this.onLogout});
+  const SettingsScreen({super.key, this.onLogout, this.themeController});
 
   /// Called after logout (or after a password change) so the app shell can
   /// return to the login screen.
   final VoidCallback? onLogout;
+
+  /// Theme controller owned by the app shell. When null (e.g. in tests)
+  /// the appearance section is hidden.
+  final ThemeController? themeController;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -140,9 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _botToken.text = '';
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم حفظ الإعدادات.')),
-        );
+        await showSuccessCheck(context, 'تم حفظ الإعدادات.');
       }
     } on FirebaseUnavailableException catch (e) {
       _showError(e.message);
@@ -154,13 +158,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -180,6 +177,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)]),
       );
+      if (mounted) {
+        await showSuccessCheck(context, 'تم إنشاء النسخة الاحتياطية.');
+      }
     } on FirebaseUnavailableException catch (e) {
       _showError(e.message);
     } catch (e) {
@@ -269,7 +269,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('نعم، امسح واستعد الآن'),
           ),
@@ -281,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await _backup.restore(backup);
       await _load();
-      _showMessage('تمت الاستعادة بنجاح.');
+      await showSuccessCheck(context, 'تمت الاستعادة بنجاح.');
     } on FirebaseUnavailableException catch (e) {
       _showError(e.message);
     } catch (e) {
@@ -320,7 +320,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     // End this session: the user must sign in again with the new password.
     await _sessions.clearSession();
-    _showMessage('تم تغيير بيانات المسؤول. سجّل الدخول مجدداً.');
+    await showSuccessCheck(
+      context,
+      'تم تغيير بيانات المسؤول. سجّل الدخول مجدداً.',
+    );
     widget.onLogout?.call();
   }
 
@@ -350,7 +353,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -373,6 +375,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (widget.themeController != null)
+                      _SectionCard(
+                        title: 'المظهر',
+                        children: [
+                          SegmentedButton<ThemeMode>(
+                            segments: const [
+                              ButtonSegment(
+                                value: ThemeMode.light,
+                                icon: Icon(Icons.light_mode_rounded),
+                                label: Text('فاتح'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.dark,
+                                icon: Icon(Icons.dark_mode_rounded),
+                                label: Text('داكن'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.system,
+                                icon: Icon(Icons.devices_rounded),
+                                label: Text('تلقائي'),
+                              ),
+                            ],
+                            selected: {widget.themeController!.mode},
+                            onSelectionChanged: (modes) {
+                              widget.themeController!.setMode(modes.first);
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            switch (widget.themeController!.mode) {
+                              ThemeMode.dark =>
+                                'الوضع الداكن: ألوان دافئة هادئة على طراز Claude Code.',
+                              ThemeMode.light =>
+                                'الوضع الفاتح: أزرق وأبيض.',
+                              ThemeMode.system =>
+                                'يتبع إعداد مظهر النظام في الهاتف.',
+                            },
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     _SectionCard(
                       title: 'بيانات العيادة',
                       children: [
@@ -502,7 +545,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: _busyBackup ? null : _exportBackup,
-                            icon: const Icon(Icons.backup),
+                            icon: const Icon(Icons.backup_rounded),
                             label: const Text('تصدير نسخة احتياطية'),
                           ),
                         ),
@@ -511,7 +554,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: _busyBackup ? null : _importBackup,
-                            icon: const Icon(Icons.restore),
+                            icon: const Icon(Icons.restore_rounded),
                             label: const Text('استعادة نسخة احتياطية'),
                           ),
                         ),
@@ -535,11 +578,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               : 'غير متاح حالياً',
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'البيانات تُزامَن عند توفر الاتصال؛ عند انقطاعه '
                           'يعمل التطبيق على النسخة المحلية وتُزامَن '
                           'التغييرات عند عودة الاتصال.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -581,11 +624,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'بعد تغيير كلمة المرور سيُطلب منك تسجيل الدخول '
                           'مجدداً. الجلسات على الأجهزة الأخرى تبقى سارية '
                           'حتى انتهائها (30 يوماً) لأن الجلسات محفوظة محلياً.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
@@ -600,7 +643,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: _logout,
-                            icon: const Icon(Icons.logout),
+                            icon: const Icon(Icons.logout_rounded),
                             label: const Text('تسجيل الخروج'),
                           ),
                         ),
@@ -608,8 +651,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     _SectionCard(
                       title: 'حول التطبيق',
-                      children: const [
-                        _InfoRow('الإصدار', '1.0.0+1'),
+                      children: [
+                        const _InfoRow('الإصدار', '1.1.0+6'),
                         SizedBox(height: 8),
                         Text(
                           'تطبيق إدارة عيادة الأنف والأذن والحنجرة — مواعيد، '
@@ -619,7 +662,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'ملاحظة: نسخة APK هذه موقّعة بمفتاح تجريبي '
                           '(debug-signed) ولم تُختبَر على جهاز حقيقي بعد.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -667,7 +710,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
+          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           Flexible(
             child: Text(
               value,
