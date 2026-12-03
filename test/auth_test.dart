@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ent_clinic/core/errors/firebase_unavailable_exception.dart';
+import 'package:ent_clinic/core/firebase/firebase_bootstrap.dart';
 import 'package:ent_clinic/core/services/session_service.dart';
 import 'package:ent_clinic/features/auth/auth_service.dart';
 import 'package:ent_clinic/features/auth/login_screen.dart';
@@ -192,6 +193,34 @@ void main() {
         auth.loginWithEmail(email: 'a@b.com', password: 'x'),
         throwsA(isA<FirebaseUnavailableException>()),
       );
+    });
+  });
+
+  group('ensureAnonymousAuth', () {
+    test('is a no-op that never throws when Firebase is unavailable',
+        () async {
+      // initFirebase() never runs in tests, so Firebase is unavailable
+      // and the helper must return immediately without touching
+      // FirebaseAuth.instance.
+      await ensureAnonymousAuth();
+      await ensureAnonymousAuth();
+    });
+
+    test('admin and Telegram logins work when Firebase is unavailable',
+        () async {
+      // These paths fire-and-forget ensureAnonymousAuth(); with Firebase
+      // unavailable it must be invisible to the login flow.
+      final auth = AuthService(
+        sessions: SessionService(storage: const FlutterSecureStorage()),
+      );
+      await auth.setupAdmin(username: 'boss', password: 'pass1234');
+      expect(await auth.hasValidSession, isTrue);
+      await auth.logout();
+
+      await auth.loginWithTelegram(
+        const TelegramLoginMatch(userId: 7, username: 'doc'),
+      );
+      expect(await auth.hasValidSession, isTrue);
     });
   });
 

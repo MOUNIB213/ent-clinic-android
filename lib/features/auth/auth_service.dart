@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/firebase_unavailable_exception.dart';
+import '../../core/firebase/firebase_bootstrap.dart';
 import '../../core/firebase/firebase_options.dart';
 import '../../core/services/session_service.dart';
 import 'telegram_login_service.dart';
@@ -88,6 +91,10 @@ class AuthService {
       method: LoginMethod.admin.storageValue,
       identity: username.trim(),
     );
+    // Admin sessions are local-only: authenticate Firebase in the
+    // background so Firestore/Storage work under authenticated-only rules.
+    // Best-effort and never awaited here — login must not wait on it.
+    unawaited(ensureAnonymousAuth());
   }
 
   /// Admin login: verifies the username + password against the stored
@@ -106,6 +113,8 @@ class AuthService {
       method: LoginMethod.admin.storageValue,
       identity: username.trim(),
     );
+    // See setupAdmin: admin sessions are local-only.
+    unawaited(ensureAnonymousAuth());
     return true;
   }
 
@@ -144,6 +153,8 @@ class AuthService {
       method: LoginMethod.telegram.storageValue,
       identity: match.identity,
     );
+    // See setupAdmin: Telegram sessions are local-only.
+    unawaited(ensureAnonymousAuth());
   }
 
   /// Logout: ends the local session (all methods) and signs out of
